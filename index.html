@@ -4,16 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <title>GLOBAL PAY — Direct-to-Bank Global Gateway</title>
+  <title>GLOBAL PAY — Zero-PII Encrypted Payment Gateway</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #060c18; color: #f8fafc; line-height: 1.45; }
-    main { max-width: 1040px; margin: auto; padding: 14px; }
-    nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #1e293b; gap: 8px; }
+    main { max-width: 1020px; margin: auto; padding: 14px; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #1e293b; gap: 8px; flex-wrap: wrap; }
     .logo { font-size: 20px; font-weight: 800; color: #fff; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
     select.lang-pick { width: auto; padding: 7px 10px; font-size: 13px; background: #0f172a; border: 1px solid #334155; color: #38bdf8; border-radius: 8px; font-weight: 700; }
-    .hero { padding: 22px 0 14px; }
-    h1 { font-size: clamp(24px, 4.5vw, 36px); margin: 0 0 8px; line-height: 1.15; }
+    .hero { padding: 20px 0 12px; }
+    h1 { font-size: clamp(23px, 4.5vw, 35px); margin: 0 0 6px; line-height: 1.15; }
     h1 span { color: #38bdf8; }
     .hero p { color: #94a3b8; font-size: 14px; margin: 0; }
     .tabs { display: flex; gap: 8px; margin: 14px 0; overflow-x: auto; }
@@ -26,8 +27,8 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-pay { width: 100%; padding: 14px; margin-top: 14px; background: #16a34a; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; }
     .btn-sec { width: 100%; padding: 12px; margin-top: 10px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .vault-box { background: #060c18; border: 1px solid #166534; padding: 12px; border-radius: 10px; margin-top: 12px; font-size: 12px; color: #4ade80; word-break: break-all; }
     .link-box { background: #060c18; border: 1px dashed #38bdf8; padding: 11px; border-radius: 10px; margin-top: 10px; font-size: 12px; word-break: break-all; color: #7dd3fc; display: none; }
-    pre { background: #060c18; border: 1px solid #1e293b; padding: 11px; border-radius: 10px; overflow-x: auto; font-size: 11px; color: #7dd3fc; }
     .tx-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 13px; gap: 8px; }
     .tx-row:last-child { border-bottom: none; }
     .badge { background: #052e16; color: #4ade80; border: 1px solid #166534; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; }
@@ -39,129 +40,137 @@
   <main>
     <nav>
       <div class="logo">🌐 GLOBAL PAY</div>
-      <select id="langSelect" class="lang-pick" onchange="applyLanguage()" aria-label="Language">
-        <option value="en">🌐 English</option>
-        <option value="hi">🇮🇳 हिंदी (Hindi)</option>
-        <option value="ar">🇦🇪 العربية (Arabic)</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="pt">🇧🇷 Português</option>
-      </select>
+      <div class="nav-actions">
+        <span id="userBadge" style="font-size:12px;color:#4ade80;font-weight:700;">🔒 Guest Mode</span>
+        <select id="langSelect" class="lang-pick" onchange="applyLanguage()" aria-label="Language">
+          <option value="en">🌐 English</option>
+          <option value="hi">🇮🇳 हिंदी</option>
+          <option value="ar">🇦🇪 العربية</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="pt">🇧🇷 Português</option>
+        </select>
+      </div>
     </nav>
 
     <div class="hero">
-      <h1 id="t-title">Accept Global <span>UPI & Cards</span> Directly to Your Bank</h1>
-      <p id="t-sub">Zero-hang, ultra-easy payment gateway for shops, mobile apps, and global enterprises.</p>
+      <h1 id="t-title">Zero-PII Global <span>UPI & Card</span> Gateway</h1>
+      <p id="t-sub">No personal info. No card storage. Only AES-256 encrypted UPI / Instant Pay / Bank settlement IDs.</p>
     </div>
 
+    <!-- 3 Easy Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('pay', this)">💳 1. Quick Pay & Link</button>
-      <button class="tab-btn" onclick="showTab('bank', this)">🏦 2. Bank Setup (30s)</button>
-      <button class="tab-btn" onclick="showTab('dev', this)">⚡ 3. Website / App Code</button>
+      <button class="tab-btn active" onclick="showTab('signup', this)">🔐 1. Anonymous Signup & Vault</button>
+      <button class="tab-btn" onclick="showTab('pay', this)">💳 2. Pay & Share Link</button>
+      <button class="tab-btn" onclick="showTab('dev', this)">⚡ 3. App / Web Code</button>
     </div>
 
-    <!-- TAB 1 -->
-    <div id="panel-pay" class="card">
+    <!-- TAB 1: Zero-PII Encrypted Signup -->
+    <div id="panel-signup" class="card">
+      <h2>
+        <span>Anonymous Signup (No Name / Email / Phone)</span>
+        <span class="badge">AES-256-GCM ENCRYPTED</span>
+      </h2>
+      <p style="color:#94a3b8;font-size:13px;margin-top:0;">
+        Only your <b>UPI / Instant ID (Aani, Pix, PayNow)</b> or <b>Bank Account / IBAN</b> is encrypted locally with your PIN. No card details are ever saved.
+      </p>
+
       <div class="row-2">
         <div>
-          <label>Shop / Business Name</label>
-          <input type="text" id="bizName" value="Dubai & India Mart" maxlength="45" />
+          <label>Settlement Rail Type</label>
+          <select id="railType">
+            <option value="UPI_ID">🇮🇳 India UPI ID (e.g. name@upi)</option>
+            <option value="AANI_IBAN">🇦🇪 UAE Aani ID / IBAN</option>
+            <option value="PIX_PAYNOW">🌎 Global Instant ID (Pix / PayNow / SEPA)</option>
+            <option value="BANK_ACCT">🏦 Direct Bank Account + Routing/IFSC</option>
+          </select>
         </div>
         <div>
-          <label>Country & Currency</label>
-          <select id="currencySelect">
-            <option value="AED">🇦🇪 UAE (AED) — Aani QR + Cards</option>
-            <option value="INR">🇮🇳 India (INR) — UPI QR + Cards</option>
-            <option value="USD">🇺🇸 USA (USD) — Instant Pay + Cards</option>
-            <option value="GBP">🇬🇧 UK (GBP) — Open Banking + Cards</option>
-            <option value="EUR">🇪🇺 Europe (EUR) — SEPA + Cards</option>
-            <option value="BRL">🇧🇷 Brazil (BRL) — Pix QR + Cards</option>
-            <option value="SGD">🇸🇬 Singapore (SGD) — PayNow + Cards</option>
+          <label>UPI ID / Bank Account / IBAN</label>
+          <input type="text" id="payoutTarget" placeholder="e.g. shop@upi or AE07033123456789" maxlength="60" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label>Create Security PIN (Used for Encryption)</label>
+          <input type="password" id="vaultPin" placeholder="Enter 4-8 digit PIN" maxlength="16" />
+        </div>
+        <div>
+          <label>Country Currency</label>
+          <select id="defaultCurr">
+            <option value="AED">🇦🇪 UAE (AED)</option>
+            <option value="INR">🇮🇳 India (INR)</option>
+            <option value="USD">🇺🇸 USA (USD)</option>
+            <option value="GBP">🇬🇧 UK (GBP)</option>
+            <option value="EUR">🇪🇺 Europe (EUR)</option>
+            <option value="BRL">🇧🇷 Brazil (BRL)</option>
+            <option value="SGD">🇸🇬 Singapore (SGD)</option>
           </select>
         </div>
       </div>
 
+      <button class="btn-pay" onclick="createEncryptedAccount()">🔐 Encrypt & Create Account</button>
+      <button class="btn-sec" onclick="unlockEncryptedAccount()">🔓 Unlock Saved Account with PIN</button>
+
+      <div id="vaultStatus" class="vault-box" style="display:none;"></div>
+    </div>
+
+    <!-- TAB 2: Payment & Link -->
+    <div id="panel-pay" class="card" style="display:none;">
       <div class="row-2">
         <div>
           <label>Amount</label>
           <input type="number" id="payAmount" value="150.00" min="1" max="1000000" step="0.01" />
         </div>
         <div>
-          <label>Brand Color (White-Label)</label>
-          <input type="color" id="brandColor" value="#0f172a" style="height:45px;padding:4px;" />
+          <label>Currency</label>
+          <select id="currencySelect">
+            <option value="AED">🇦🇪 AED (Aani / UPI / Card)</option>
+            <option value="INR">🇮🇳 INR (UPI / Card)</option>
+            <option value="USD">🇺🇸 USD (Instant / Card)</option>
+            <option value="GBP">🇬🇧 GBP (Open Banking / Card)</option>
+            <option value="EUR">🇪🇺 EUR (SEPA / Card)</option>
+            <option value="BRL">🇧🇷 BRL (Pix / Card)</option>
+            <option value="SGD">🇸🇬 SGD (PayNow / Card)</option>
+          </select>
         </div>
       </div>
 
       <button class="btn-pay" id="btnPayNow" onclick="triggerPay()">Pay Now (UPI / Card)</button>
-      <button class="btn-sec" id="btnGenLink" onclick="generateNoCodeLink()">🔗 Create Shareable Payment Link (WhatsApp / QR)</button>
+      <button class="btn-sec" id="btnGenLink" onclick="generateNoCodeLink()">🔗 Create Shareable Payment Link</button>
       <div id="shareLinkBox" class="link-box"></div>
     </div>
 
-    <!-- TAB 2 -->
-    <div id="panel-bank" class="card" style="display:none;">
-      <h2>Direct-to-Bank Settlement Setup</h2>
-      <p style="color:#94a3b8;font-size:13px;">GlobalPay never holds funds. Customer payments settle 100% directly into your real bank account:</p>
-      <label>Licensed Settlement Provider</label>
-      <select id="providerSelect">
-        <option value="paytabs_mena">PayTabs / Network (UAE & Middle East IBAN)</option>
-        <option value="razorpay_direct">Razorpay Route (India Real Bank Account)</option>
-        <option value="stripe_connect">Stripe Connect (Global 45+ Countries)</option>
-      </select>
-      <label>Merchant Bank / Provider Account ID</label>
-      <input type="text" id="bankAcctId" value="acct_direct_bank_9912" />
-      <button class="btn-pay" onclick="alert('✅ Direct-to-Bank Routing Active!')">Save Bank Routing</button>
-    </div>
-
-    <!-- TAB 3 -->
+    <!-- TAB 3: Developer Code -->
     <div id="panel-dev" class="card" style="display:none;">
-      <h2>Embed in Any Website or Mobile App (Android / iOS / Flutter)</h2>
-      <pre id="sdkSnippet"></pre>
+      <h2>Embed in Website or Mobile App (Zero PII)</h2>
+      <pre style="background:#060c18;border:1px solid #1e293b;padding:12px;border-radius:10px;overflow-x:auto;font-size:12px;color:#7dd3fc;">&lt;!-- Add to Website, Android, iOS, or Flutter --&gt;
+&lt;script&gt;
+  // Opens Direct-to-Bank Checkout without collecting personal/card data
+  window.open("https://github.io", "_blank");
+&lt;/script&gt;</pre>
     </div>
 
-    <!-- Last 7 Ledger -->
+    <!-- Strict Last 7 Ledger -->
     <div class="card">
       <h2>
         <span id="t-ledger-title">Verified Receipts (Last 7 Only — Zero Load)</span>
         <span style="font-size:12px;color:#94a3b8;" id="txCount">0 / 7</span>
       </h2>
       <div id="ledgerList">
-        <p style="color:#94a3b8;font-size:13px;margin:0;" id="t-empty">No payments yet. Tap "Pay Now" above.</p>
+        <p style="color:#94a3b8;font-size:13px;margin:0;" id="t-empty">No payments yet.</p>
       </div>
     </div>
   </main>
 
   <script>
-    (function (window) {
-      "use strict";
-      let isLocked = false;
+    const MAX_HISTORY = 7;
+    let receipts = [];
+    let activeUserId = null;
+    let unlockedDestination = "DIRECT_MERCHANT_BANK";
+    let isLocked = false;
 
-      const I18N = {
-        en: { dir: "ltr", payWith: "Pay safely via", qr: "Instant QR / UPI / Aani", card: "Credit / Debit Card (3DS)", bank: "Direct Bank Transfer", verified: "Direct-to-Bank · Zero Card Storage", processing: "Routing to Merchant Bank..." },
-        hi: { dir: "ltr", payWith: "सुरक्षित भुगतान करें", qr: "UPI / इंस्टेंट QR पेमेंट", card: "डेबिट / क्रेडिट कार्ड (3DS)", bank: "सीधा बैंक ट्रांसफर", verified: "सीधे मर्चेंट बैंक में · कार्ड डेटा सेव नहीं होता", processing: "बैंक से जोड़ा जा रहा है..." },
-        ar: { dir: "rtl", payWith: "ادفع بأمان عبر", qr: "دفع فوري QR / آني / UPI", card: "بطاقة ائتمان / خصم مباشر", bank: "تحويل بنكي مباشر", verified: "تحويل مباشر لبنك التاجر · حماية كاملة", processing: "جاري التحويل للبنك..." },
-        es: { dir: "ltr", payWith: "Pagar de forma segura", qr: "QR Instantáneo / UPI / Pix", card: "Tarjeta Crédito / Débito", bank: "Transferencia Bancaria", verified: "Directo al banco · Sin guardar tarjeta", processing: "Conectando con el banco..." },
-        fr: { dir: "ltr", payWith: "Paiement sécurisé via", qr: "QR Instantané / UPI / PayNow", card: "Carte Bancaire (3DS)", bank: "Virement Bancaire Direct", verified: "Direct vers la banque · Zéro stockage", processing: "Connexion bancaire..." },
-        pt: { dir: "ltr", payWith: "Pague com segurança", qr: "Pix / QR Instantâneo / UPI", card: "Cartão de Crédito / Débito", bank: "Transferência Bancária", verified: "Direto para o banco · 100% Seguro", processing: "Conectando ao banco..." }
-      };
-
-      function cryptoId(prefix) {
-        const buf = new Uint32Array(3);
-        window.crypto.getRandomValues(buf);
-        return prefix + "_" + Array.from(buf, (n) => n.toString(16).padStart(8, "0")).join("");
-      }
-
-      function clean(str, max = 45) {
-        return String(str || "").replace(/[<>"'&]/g, "").trim().slice(0, max);
-      }
-
-      window.GlobalPay = {
-        checkout: function (opts) {
-          if (isLocked) return;
-          isLocked = true;
-
-          const lang = I18N[opts.lang] ? opts.lang : "en";
-          const t = I18N[lang];
-          const orderId = cryptoId("gp_ord");
-          const merchant = clean(opts.merchant || "Verified Merchant");
-          const currency = clean((opts.currency || "AED").toUpperCase(), 3);
-    
+    const UI_LANG = {
+      en: { dir: "ltr", title: "Zero-PII Global <span>UPI & Card</span> Gateway", sub: "No personal info. No card storage. Only AES-256 encrypted UPI / Instant Pay / Bank settlement IDs.", pay: "Pay Now (UPI / Card)", link: "🔗 Create Shareable Payment Link", ledger: "Verified Receipts (Last 7 Only — Zero Load)", empty: "No payments yet." },
+      hi: { dir: "ltr", title: "बिना पर्सनल डेटा के ग्लोबल <span>UPI और कार्ड</span> गेटवे", sub: "न नाम, न फ़ोन, न कार्ड सेव होगा। केवल आपका UPI या बैंक खाता AES-256 एन्क्रिप्शन में सुरक्षित रहेगा।", pay: "अभी पेमेंट करें (UPI / कार्ड)", link: "🔗 पेमेंट लिंक बनाएं", ledger: "वेरिफाइड रसीदें (केवल आखिरी 7)", empty: "अभी कोई पेमेंट नहीं हुआ है।" },
