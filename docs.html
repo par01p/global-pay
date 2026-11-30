@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOBAL PAY — Integration & Cloud Guide</title>
+  <style>
+    body { margin: 0; background: #060c18; color: #f8fafc; font-family: system-ui, sans-serif; line-height: 1.6; }
+    main { max-width: 880px; margin: auto; padding: 20px; }
+    a { color: #38bdf8; text-decoration: none; font-weight: 700; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    pre { background: #060c18; border: 1px solid #1e293b; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="index.html">← Back to GlobalPay</a></p>
+    <h1>Developer & Enterprise Integration</h1>
+
+    <div class="card">
+      <h2>1. Mobile Apps (Android, iOS, Flutter, React Native)</h2>
+      <pre>&lt;script src="https://github.io"&gt;&lt;/script&gt;
+&lt;script&gt;
+  GlobalPay.checkout({
+    key: "gp_live_pk_998877665544",
+    amount: 25000,
+    currency: "INR",
+    merchant: "Mobile App",
+    onSuccess: (receipt) =&gt; {
+      window.ReactNativeWebView?.postMessage(JSON.stringify(receipt));
+    }
+  });
+&lt;/script&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>2. Zero-Rewrite Cloud Migration (Multi-Node Load Balanced)</h2>
+      <pre>GlobalPay.init({
+  nodes: [
+    "https://yourdomain.com",
+    "https://yourdomain.com",
+    "https://yourdomain.com"
+  ]
+});</pre>
+    </div>
+  </main>
+</body>
+</html>
