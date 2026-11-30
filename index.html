@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <title>GLOBAL PAY v9.0 — Auto-QR & Country-Locked Direct-to-Bank Gateway</title>
+  <title>GLOBAL PAY v10.0 — Hardened Direct-to-Bank & Auto-QR Gateway</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #050a14; color: #f8fafc; line-height: 1.45; }
@@ -17,7 +17,7 @@
     h2 { margin: 0 0 10px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     label { display: block; margin: 10px 0 5px; color: #cbd5e1; font-size: 13px; font-weight: 600; }
     input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #060c18; color: #fff; font-size: 15px; }
-    input:disabled, select:disabled { opacity: 0.72; cursor: not-allowed; border-color: #1e293b; }
+    input:disabled { opacity: 0.72; cursor: not-allowed; border-color: #1e293b; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-pay { width: 100%; padding: 14px; margin-top: 14px; background: #16a34a; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .btn-blue { width: 100%; padding: 13px; margin-top: 10px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -46,7 +46,7 @@
 
   <main>
     <nav>
-      <div class="logo">🌐 GLOBAL PAY <span style="font-size:11px;color:#38bdf8;">v9.0</span></div>
+      <div class="logo">🌐 GLOBAL PAY <span style="font-size:11px;color:#38bdf8;">v10.0</span></div>
       <div class="nav-actions">
         <span id="sessionBadge" style="font-size:12px;color:#f59e0b;font-weight:700;">🔒 Login Required</span>
         <button id="logoutBtn" class="btn-danger" style="display:none;" onclick="logoutUser()">Logout</button>
@@ -69,28 +69,28 @@
       <button class="btn-sec" style="margin-top:10px;" onclick="copyPoliceReport()">📋 Copy Forensic Report for Bank / Cyber Police</button>
     </div>
 
-    <!-- STEP 1: AUTH GATE (Unique Username + Home Country Lock) -->
+    <!-- STEP 1: AUTH GATE (Strict Alphanumeric Username + Allowed Password Symbols # @ ₹) -->
     <div id="authSection" class="card">
       <h2>
         <span>1. Unique Account & Home Country Lock</span>
-        <span class="badge">NO SYMBOLS · 4-STRIKE 2HR LOCK</span>
+        <span class="badge">USER: A-Z/0-9 · PASS: A-Z/0-9/#@₹</span>
       </h2>
       <p style="color:#94a3b8;font-size:13px;margin-top:0;">
-        Create a unique username or login. Your account is locked to your <b>Home Country</b> so only your local bank/UPI can be linked.
+        Username allows <b>only letters & numbers</b>. Password allows <b>letters, numbers, and only # @ ₹</b>. Your Home Country is locked permanently upon signup.
       </p>
 
       <div class="row-2">
         <div>
           <label>Unique Username (Letters & Numbers Only)</label>
-          <input type="text" id="authUser" placeholder="e.g. dubaimart01" maxlength="24" oninput="stripSymbols(this)" />
+          <input type="text" id="authUser" placeholder="e.g. dubaimart01" maxlength="24" oninput="filterUsername(this)" />
         </div>
         <div>
-          <label>Security PIN (4 to 8 Digits)</label>
-          <input type="password" id="authPin" placeholder="Enter PIN" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+          <label>Password (Letters, Numbers & only # @ ₹)</label>
+          <input type="password" id="authPass" placeholder="e.g. Shop#2026@₹" maxlength="20" oninput="filterPassword(this)" />
         </div>
       </div>
 
-      <label>Home Country (Locked Forever on New Registration)</label>
+      <label>Home Country (Locked Forever on New Account)</label>
       <select id="regCountry">
         <option value="AE">🇦🇪 UAE (AED — Aani ID / UAE IBAN Only)</option>
         <option value="IN">🇮🇳 India (INR — UPI ID / Indian Bank Only)</option>
@@ -102,8 +102,8 @@
       </select>
 
       <div class="row-2">
-        <button class="btn-pay" onclick="registerUniqueUser()">✨ Create Unique Account</button>
-        <button class="btn-blue" onclick="loginExistingUser()">🔑 Login to Existing Account</button>
+        <button type="button" class="btn-pay" onclick="registerUniqueUser()">✨ Create Unique Account</button>
+        <button type="button" class="btn-blue" onclick="loginExistingUser()">🔑 Login to Existing Account</button>
       </div>
 
       <div id="authMsg" class="alert-box"></div>
@@ -111,7 +111,6 @@
 
     <!-- STEP 2: LOGGED-IN MERCHANT DASHBOARD -->
     <div id="merchantDashboard" style="display:none;">
-      <!-- A. Save Home-Country UPI/Bank + Merchant Display Name -> Auto QR -->
       <div class="card">
         <h2>
           <span>1. Home-Country UPI / Bank & Auto-QR Setup</span>
@@ -121,7 +120,7 @@
         <div class="row-2">
           <div>
             <label>Merchant / Shop Display Name (Shown on QR)</label>
-            <input type="text" id="saveMerchantName" placeholder="e.g. Al Noor Electronics" maxlength="35" oninput="stripNameSymbols(this)" />
+            <input type="text" id="saveMerchantName" placeholder="e.g. Al Noor Store" maxlength="35" oninput="filterName(this)" />
           </div>
           <div>
             <label>Registered Country & Currency (Locked)</label>
@@ -132,7 +131,7 @@
         <div class="row-2">
           <div>
             <label id="bankInputLabel">Your Local UPI ID / Instant ID / IBAN</label>
-            <input type="text" id="saveAccountVal" placeholder="e.g. shop@upi or AE07033123456789" maxlength="40" oninput="stripDangerous(this)" />
+            <input type="text" id="saveAccountVal" placeholder="e.g. shop@upi or AE07033123456789" maxlength="40" oninput="filterPayAddress(this)" />
           </div>
           <div>
             <label>Optional Webhook URL (Payment Done Callback)</label>
@@ -140,13 +139,10 @@
           </div>
         </div>
 
-        <button class="btn-blue" onclick="saveHomeCountryBank()">💾 Save & Auto-Generate Named QR Code</button>
-
-        <!-- Auto-Generated QR Card with Merchant Name -->
+        <button type="button" class="btn-blue" onclick="saveHomeCountryBank()">💾 Save & Auto-Generate Named QR Code</button>
         <div id="merchantQrContainer" style="display:none;"></div>
       </div>
 
-      <!-- B. Create Shareable Payment Link -->
       <div class="card">
         <h2>
           <span>2. Create Payment Link (Home Currency Only)</span>
@@ -154,3 +150,5 @@
         </h2>
         <div class="row-2">
           <div>
+            <label>Receiving Country & Currency (Locked)</label>
+            <input type="text" id="linkLockedCurr" disabled />
