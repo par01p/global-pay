@@ -1,0 +1,13 @@
+import express from 'express'; import cors from 'cors'; import {z} from 'zod'; import {countries} from './countries';
+const app=express(); app.use(cors({origin:process.env.WEB_BASE_URL||'http://localhost:3000'})); app.use(express.json({limit:'32kb'}));
+type Intent={id:string;merchantId:string;amount:number;currency:string;country:string;method:string;status:'pending'|'succeeded'|'failed';createdAt:string;sandbox:true;qrPayload:string};
+const intents=new Map<string,Intent>();
+app.get('/health',(_q,s)=>s.json({status:'ok',mode:'sandbox',warning:'No real payments are processed.'}));
+app.get('/docs',(_q,s)=>s.json({endpoints:['GET /health','GET /v1/countries','GET /v1/payment-methods?country=IN&currency=INR','POST /v1/payment-intents','GET /v1/payment-intents/:id','POST /v1/payment-intents/:id/simulate'],note:'Sandbox only.'}));
+app.get('/v1/countries',(_q,s)=>s.json(countries.map(({code,name,currency})=>({code,name,currency}))));
+app.get('/v1/payment-methods',(q,s)=>{const c=countries.find(x=>x.code===String(q.query.country||'').toUpperCase());if(!c)return s.status(404).json({error:'Country not configured'});return s.json(c.methods.filter(m=>m.currencies.includes(String(q.query.currency||'').toUpperCase())));});
+const schema=z.object({merchantId:z.string().min(3).max(80),amount:z.number().int().positive(),currency:z.string().length(3).transform(x=>x.toUpperCase()),country:z.string().length(2).transform(x=>x.toUpperCase()),method:z.string()});
+app.post('/v1/payment-intents',(q,s)=>{const p=schema.safeParse(q.body);if(!p.success)return s.status(400).json({error:'Invalid request',details:p.error.flatten()});const x=p.data,c=countries.find(y=>y.code===x.country),m=c?.methods.find(y=>y.code===x.method&&y.currencies.includes(x.currency));if(!m)return s.status(400).json({error:'Method unavailable for country/currency'});const id='gp_test_'+crypto.randomUUID();const intent:Intent={id,...x,status:'pending',createdAt:new Date().toISOString(),sandbox:true,qrPayload:`GLOBALPAY-SANDBOX:${id}:${x.amount}:${x.currency}`};intents.set(id,intent);return s.status(201).json(intent);});
+app.get('/v1/payment-intents/:id',(q,s)=>{const x=intents.get(q.params.id);return x?s.json(x):s.status(404).json({error:'Not found'});});
+app.post('/v1/payment-intents/:id/simulate',(q,s)=>{const x=intents.get(q.params.id);if(!x)return s.status(404).json({error:'Not found'});const p=z.object({status:z.enum(['succeeded','failed'])}).safeParse(q.body);if(!p.success)return s.status(400).json({error:'status must be succeeded or failed'});x.status=p.data.status;return s.json({...x,simulation:true,warning:'Not a real payment confirmation'});});
+app.listen(Number(process.env.PORT||4000),()=>console.log('GLOBAL PAY sandbox API on port '+(process.env.PORT||4000)));
